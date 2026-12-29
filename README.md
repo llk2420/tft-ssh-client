@@ -2,7 +2,7 @@
 
 Nome curto: TFT SSH Client.
 
-Cliente SSH e Telnet para Windows com ping, tracert, mtr e teste de porta na mesma janela.
+Cliente SSH, Telnet e serial (COM) para Windows com ping, tracert, mtr e teste de porta na mesma janela.
 
 - `core/`: conexões, ferramentas de rede, banco e cofre (Rust)
 - `src-tauri/`: janela e comandos (Tauri 2)

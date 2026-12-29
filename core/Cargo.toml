@@ -1,6 +1,6 @@
 [package]
 name = "sonda-core"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 
 [dependencies]
@@ -17,6 +17,7 @@ regex = "1"
 base64 = "0.22"
 dns-lookup = "2"
 if-addrs = "0.13"
+serialport = { version = "4", default-features = false }
 
 [target.'cfg(windows)'.dependencies]
 keyring = { version = "3", features = ["windows-native"] }

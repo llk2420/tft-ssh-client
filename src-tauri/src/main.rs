@@ -1,6 +1,6 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 use serde::{Deserialize, Serialize};
-use sonda_core::{db::*, e, history, import, local, net, now, session::*, ssh, telnet, Res};
+use sonda_core::{db::*, e, history, import, local, net, now, serial, session::*, ssh, telnet, Res};
 use std::{fs, path::PathBuf, sync::{atomic::{AtomicU32, Ordering}, Arc, Mutex}};
 use tauri::{ipc::{Channel, InvokeResponseBody}, AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
@@ -20,7 +20,7 @@ fn changed(a: &AppHandle) { let _ = a.emit("changed", ()); }
 
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "camelCase")]
-enum Open { Ssh(Target), Telnet(Target), Local { shell: String, cols: u16, rows: u16 }, Net { command: Option<String>, cols: u16, rows: u16 } }
+enum Open { Ssh(Target), Telnet(Target), Serial(serial::Config), Local { shell: String, cols: u16, rows: u16 }, Net { command: Option<String>, cols: u16, rows: u16 } }
 
 #[tauri::command(async)]
 fn session_open(w: WebviewWindow, s: S, open: Open, out: Out) -> Res<u64> {
@@ -30,6 +30,7 @@ fn session_open(w: WebviewWindow, s: S, open: Open, out: Out) -> Res<u64> {
     match open {
         Open::Ssh(t) => { tauri::async_runtime::spawn(ssh::run(s.ctx.clone(), t, rx, sk, done)); }
         Open::Telnet(t) => { tauri::async_runtime::spawn(telnet::run(s.ctx.clone(), t, rx, sk, done)); }
+        Open::Serial(c) => serial::start(c, rx, sk, done),
         Open::Local { shell, cols, rows } => local::start(&shell, cols, rows, rx, sk, done)?,
         Open::Net { command, cols, rows } => net::start(command, cols, rows, rx, sk, done),
     }
@@ -46,6 +47,11 @@ fn session_resize(s: S, id: u64, cols: u16, rows: u16) -> Res<()> { s.sessions.s
 fn session_answer(s: S, id: u64, answer: Answer) -> Res<()> { s.sessions.send(id, Input::Answer(answer)) }
 #[tauri::command(async)]
 fn session_record(s: S, id: u64, on: bool) -> Res<()> { s.sessions.send(id, Input::Record(on)) }
+/// Sinal Break da porta serial: entra no ROMMON e em recuperação de senha.
+#[tauri::command(async)]
+fn session_break(s: S, id: u64) -> Res<()> { s.sessions.send(id, Input::Break) }
+#[tauri::command(async)]
+fn serial_ports() -> Vec<serial::Port> { serial::ports() }
 #[tauri::command(async)]
 fn session_close(s: S, id: u64) -> Res<()> { s.owners.lock().unwrap().retain(|o| o.1 != id); s.sessions.send(id, Input::Close) }
 /// Digita uma senha salva no terminal sem que ela passe pela tela.
@@ -196,7 +202,7 @@ fn main() {
             let s = w.state::<App>();
             s.owners.lock().unwrap().retain(|(l, id)| if l == w.label() { let _ = s.sessions.send(*id, Input::Close); false } else { true });
         })
-        .invoke_handler(tauri::generate_handler![session_open, session_write, session_send, session_resize, session_answer, session_record, session_close, session_send_secret,
+        .invoke_handler(tauri::generate_handler![session_open, session_write, session_send, session_resize, session_answer, session_record, session_close, session_break, serial_ports, session_send_secret,
             tree, host_save, host_name, host_delete, host_history, folder_save, folder_delete, reorder, shortcut, public_routers,
             credentials, credential_save, credential_copy, credential_delete, group_save, group_delete, key_files,
             import_preview, import_apply, export_hosts, export_credentials, import_credentials, backup_save, history_list, history_read, history_delete, window_open, claude_open])

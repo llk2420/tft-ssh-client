@@ -116,6 +116,7 @@ pub async fn run(ctx: Ctx, t: Target, mut rx: UnboundedReceiver<Input>, sink: Si
                 Some(Input::Data(d)) => { live.watch.typed(); let _ = wtx.send(escape(&d)); }
                 Some(Input::Text(s)) => { let _ = wtx.send(escape(s.as_bytes())); }
                 Some(Input::Resize(c, r)) => { p.size = (c, r); let _ = wtx.send(p.naws()); }
+                Some(Input::Break) => {}
                 Some(Input::Record(on)) => live.record(on),
                 Some(Input::Answer(Answer::Login { login })) => match live.ctx.resolve(login) {
                     Ok(r) => { let a = live.watch.set_login(r.user.clone(), r.password.clone(), r.enable.clone(), r.after.clone()); pending = Some(r); acts = live.handle(a); }

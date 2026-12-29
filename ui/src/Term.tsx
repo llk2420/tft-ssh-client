@@ -3,7 +3,7 @@ import { FitAddon } from "@xterm/addon-fit";
 import { SearchAddon } from "@xterm/addon-search";
 import { WebglAddon } from "@xterm/addon-webgl";
 import { forwardRef, useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
-import { at, call, openSession, type Spec, type State } from "./api";
+import { at, call, openSession, serialText, type Spec, type State } from "./api";
 import { BACKUP, detectVendor, VENDORS, type Vendor } from "./library";
 import { cleanPaste, colorize, explain, hidden, stripAnsi, tokens } from "./smart";
 import { TERM_THEMES } from "./themes";
@@ -11,7 +11,7 @@ import { Ask, Check, Field, msg, stamp, useEnv } from "./ui";
 
 export type Phase = "connecting" | "ask" | "on" | "off";
 export interface TabInfo { phase: Phase; name?: string; hostId?: number | null; recording?: boolean; vendor?: Vendor | null }
-export interface TermHandle { insert(t: string): void; focus(): void; find(): void; reconnect(replace?: boolean): void; backup(): void; record(on: boolean): void; secret(cred: number, field: string): void; vendor(): Vendor | null }
+export interface TermHandle { insert(t: string): void; focus(): void; find(): void; reconnect(replace?: boolean): void; backup(): void; record(on: boolean): void; secret(cred: number, field: string): void; sendBreak(): void; vendor(): Vendor | null }
 type Panel = Extract<State, { type: "hostKey" | "login" | "error" | "exit" }> | null;
 
 export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo(i: Partial<TabInfo>): void; onClose(): void; onPing(ip: string): void; onOther(p: "ssh" | "telnet"): void }>(function Term({ spec, active, onInfo, onClose, onPing, onOther }, handle) {
@@ -28,6 +28,8 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
   const [phase, setPhaseState] = useState<Phase>("connecting");
   const setPhase = (p: Phase) => { setPhaseState(p); now.current.onInfo({ phase: p }); };
   const device = spec.kind === "ssh" || spec.kind === "telnet";
+  /** fala com um equipamento: rede ou console */
+  const gear = device || spec.kind === "serial";
   const note = (t: string) => term.current.write(`\r\n\x1b[90m[${t}]\x1b[0m\r\n`);
 
   const lastLine = () => { const b = term.current.buffer.active; return b.getLine(b.baseY + b.cursorY)?.translateToString(true) ?? ""; };
@@ -38,7 +40,7 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
     if (id.current !== null) { call("session_close", { id: id.current }).catch(() => {}); id.current = null; }
     setPanel(null); setPhase("connecting"); seen.current = "";
     const dec = new TextDecoder(); const t = term.current;
-    if (device) t.write(`${t.buffer.active.cursorX ? "\r\n" : ""}\x1b[90mConectando a ${at(spec.address, spec.port, spec.kind)}…\x1b[0m\r\n`);
+    if (gear) t.write(`${t.buffer.active.cursorX ? "\r\n" : ""}\x1b[90m${device ? `Conectando a ${at(spec.address, spec.port, spec.kind)}` : spec.kind === "serial" ? `Abrindo ${serialText(spec)}` : ""}…\x1b[0m\r\n`);
     const size = { cols: t.cols, rows: t.rows };
     const open = device ? { kind: spec.kind, address: spec.address, port: spec.port, legacy: legacy.current, replaceEquipment: replace, ...size } : { ...spec, ...size };
     try {
@@ -46,13 +48,13 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
         if (me !== gen.current) return;
         if (m instanceof ArrayBuffer || Array.isArray(m)) {
           const s = dec.decode(m instanceof ArrayBuffer ? new Uint8Array(m) : new Uint8Array(m), { stream: true });
-          if (device && seen.current.length < 20000) seen.current += stripAnsi(s);
+          if (gear && seen.current.length < 20000) seen.current += stripAnsi(s);
           tap.current?.(s);
-          t.write(device && now.current.env.prefs.colors ? colorize(s) : s);
+          t.write(gear && now.current.env.prefs.colors ? colorize(s) : s);
           return;
         }
         switch (m.type) {
-          case "connected": setPanel(null); setPhase("on"); now.current.onInfo({ hostId: m.hostId }); if (now.current.active) t.focus(); break;
+          case "connected": setPanel(null); setPhase("on"); now.current.onInfo({ hostId: m.hostId }); if (spec.kind === "serial") note("porta aberta. Se nada aparecer, aperte Enter"); if (now.current.active) t.focus(); break;
           case "name": now.current.onInfo({ name: m.saved ?? m.name }); if (m.saved) note(`o equipamento se identifica como “${m.name}”, mas está salvo como “${m.saved}”`); break;
           case "notice": note(m.text); break;
           case "recording": now.current.onInfo({ recording: m.on }); break;
@@ -63,7 +65,7 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
       });
       if (me !== gen.current) { call("session_close", { id: sid }).catch(() => {}); return; }
       id.current = sid;
-      if (!device) { setPhase("on"); if (now.current.active) t.focus(); }
+      if (!gear) { setPhase("on"); if (now.current.active) t.focus(); }
       call("session_resize", { id: sid, cols: t.cols, rows: t.rows }).catch(() => {});
     } catch (x) { if (me === gen.current) { setPanel({ type: "error", kind: "open", message: msg(x) }); setPhase("off"); } }
   }, []);
@@ -72,7 +74,7 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
     const bad = hidden(raw); const s = cleanPaste(raw); const p = now.current.env;
     const lines = s.replace(/\n$/, "").split("\n").length;
     const go = (x: string) => { term.current.paste(x); term.current.focus(); };
-    if (!device || !p.prefs.confirmPaste || (!s.includes("\n") && !bad)) return go(raw === s ? raw : s);
+    if (!gear || !p.prefs.confirmPaste || (!s.includes("\n") && !bad)) return go(raw === s ? raw : s);
     p.show(<PasteBox text={s} lines={lines} bad={bad} go={go} onClose={() => { p.show(null); term.current.focus(); }} />);
   };
 
@@ -135,13 +137,14 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
       const text = stripAnsi(buf).replace(/ *-+ ?\(?more\)? ?[^\r\n]*?(?:\x08+ *\x08*|\r +\r|\r)/gi, "").replace(/[\x08]/g, "").replace(/\r+\n/g, "\n").replace(/\r/g, "").split("\n").slice(1, -1).join("\n").trim();
       if (text.split("\n").length < 3) throw `a resposta veio curta demais para ser a configuração: ${text.slice(0, 120)}`;
       const h = env.tree.hosts.find((h) => device && h.address === spec.address && h.port === spec.port);
-      const path = await call<string>("backup_save", { name: h?.name ?? h?.detectedName ?? (device ? spec.address : "backup"), stamp: stamp(), content: text.replace(/\n/g, "\r\n") + "\r\n" });
+      const path = await call<string>("backup_save", { name: h?.name ?? h?.detectedName ?? (device ? spec.address : spec.kind === "serial" ? `console ${spec.path}` : "backup"), stamp: stamp(), content: text.replace(/\n/g, "\r\n") + "\r\n" });
       env.toast(`Backup salvo em ${path}`);
     } catch (x) { env.toast(`Backup não salvo: ${msg(x)}`, true); } finally { tap.current = null; }
   };
   useImperativeHandle(handle, () => ({
     insert: (t) => { if (id.current !== null) call("session_write", { id: id.current, data: t }); term.current.focus(); }, focus: () => term.current.focus(), find: () => setFinding(true),
     reconnect: (r) => connect(r), backup, vendor, record: (on) => { if (id.current !== null) call("session_record", { id: id.current, on }); },
+    sendBreak: () => { if (id.current !== null) call("session_break", { id: id.current }).catch((x) => env.toast(msg(x), true)); term.current.focus(); },
     secret: (credentialId, field) => { if (id.current !== null) call("session_send_secret", { id: id.current, credentialId, field }).catch((x) => env.toast(msg(x), true)); term.current.focus(); },
   }));
   const answer = (a: Record<string, unknown>) => { setPanel(null); if (id.current !== null) call("session_answer", { id: id.current, answer: a }).catch((x) => env.toast(msg(x), true)); if (phase === "on") term.current.focus(); else setPhase("connecting"); };
@@ -162,7 +165,7 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
         {panel.type === "error" && panel.kind === "hostkey-changed" && <button className="danger" onClick={() => env.show(<Ask title="É mesmo outro equipamento?" ok="Sim, é outro equipamento" danger onClose={() => env.show(null)} run={() => connect(true)} text={<p>Confirme só se você sabe que ele foi trocado ou reinstalado, ou que o IP passou para outro. O TFT SSH Client mostra a chave nova para conferir e esquece o nome, o login e o histórico do antigo.</p>} />)}>É outro equipamento…</button>}
         {panel.type === "error" && panel.kind === "algorithms" && <button onClick={() => { legacy.current = true; connect(); }} title="Algoritmos fracos, só para equipamento que não dá para atualizar. Fica salvo neste host.">Conectar com algoritmos antigos</button>}
         {panel.type === "error" && panel.kind === "refused" && device && <button onClick={() => onOther(spec.kind === "ssh" ? "telnet" : "ssh")}>Tentar por {spec.kind === "ssh" ? "Telnet" : "SSH"}</button>}
-        <button onClick={onClose}>Fechar aba</button><button className="primary" onClick={() => connect()}>{panel.type === "exit" ? (device ? "Reconectar" : "Abrir de novo") : "Tentar de novo"}</button></div>}
+        <button onClick={onClose}>Fechar aba</button><button className="primary" onClick={() => connect()}>{panel.type === "exit" ? (gear ? "Reconectar" : "Abrir de novo") : "Tentar de novo"}</button></div>}
     </div>
   );
 });

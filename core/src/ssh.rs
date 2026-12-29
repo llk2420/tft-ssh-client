@@ -185,6 +185,7 @@ async fn go(ctx: Ctx, t: Target, mut rx: UnboundedReceiver<Input>, sink: Sink) -
                 Some(Input::Data(d)) => { live.watch.typed(); let _ = wtx.send(Input::Data(d)); }
                 Some(Input::Text(s)) => { let _ = wtx.send(Input::Data(s.into_bytes())); }
                 Some(r @ Input::Resize(..)) => { let _ = wtx.send(r); }
+                Some(Input::Break) => {}
                 Some(Input::Record(on)) => live.record(on),
                 Some(Input::Answer(_)) => {}
                 None | Some(Input::Close) => { let _ = timeout(Duration::from_secs(1), handle.disconnect(Disconnect::ByApplication, "", "")).await; clean = true; break }

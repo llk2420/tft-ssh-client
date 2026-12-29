@@ -5,7 +5,7 @@ use crate::{session::*, Res};
 use std::sync::{atomic::{AtomicBool, AtomicU16, Ordering::SeqCst}, Arc, Mutex};
 use tokio::sync::mpsc::UnboundedReceiver;
 
-pub const PROMPT: &str = "\x1b[1;36mtft\x1b[0m> ";
+pub const PROMPT: &str = "\x1b[1;38;2;196;92;96mtft\x1b[0m> ";
 const NAMES: [&str; 10] = ["ajuda", "dns", "ip", "limpar", "mtr", "ping", "porta", "sair", "tcp", "tracert"];
 
 /// Saída e cancelamento de um comando em execução.

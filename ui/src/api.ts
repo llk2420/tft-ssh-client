@@ -17,8 +17,10 @@ export type State =
   | { type: "recording"; on: boolean }
   | { type: "error"; kind: string; message: string }
   | { type: "exit"; message: string; lost: boolean };
+export interface Serial { path: string; baud: number; data: number; parity: string; stop: number; flow: string; pause: number }
 export type Spec =
   | { kind: "ssh" | "telnet"; address: string; port: number }
+  | ({ kind: "serial" } & Serial)
   | { kind: "local"; shell: string }
   | { kind: "net"; command: string | null };
 export const call = <T = void>(cmd: string, args?: Record<string, unknown>) => invoke<T>(cmd, args);
@@ -27,6 +29,7 @@ export const openSession = (open: Record<string, unknown>, on: (m: ArrayBuffer |
   out.onmessage = on;
   return invoke<number>("session_open", { open, out });
 };
+export const serialText = (s: Serial) => `${s.path}, ${s.baud} ${s.data}${{ none: "N", even: "E", odd: "O" }[s.parity] ?? "?"}${s.stop}`;
 export const label = (h: Host) => h.name ?? h.detectedName ?? h.address;
 export const at = (address: string, port: number, protocol: string) => (address.includes(":") ? `[${address}]` : address) + (port === (protocol === "ssh" ? 22 : 23) ? "" : `:${port}`);
 /** "10.0.0.1", "10.0.0.1:2222", "[2001:db8::1]:22", "admin@10.0.0.1" */

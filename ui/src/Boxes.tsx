@@ -64,7 +64,7 @@ export function SettingsBox({ onClose }: { onClose(): void }) {
   const { prefs, setPrefs } = useEnv(); const [tab, setTab] = useState<"cred" | "term">("cred");
   return <Modal title="Configurações" wide onClose={onClose}><div className="seg"><button className={tab === "cred" ? "on" : ""} onClick={() => setTab("cred")}>Credenciais</button><button className={tab === "term" ? "on" : ""} onClick={() => setTab("term")}>Aparência e terminal</button></div>
     <div className="scroll">{tab === "cred" ? <Creds /> : <>
-      <div className="row"><Field label="Tema da janela"><select value={prefs.ui} onChange={(e) => setPrefs({ ui: e.target.value as Prefs["ui"] })}><option value="escuro">Escuro</option><option value="grafite">Grafite</option><option value="claro">Claro</option></select></Field>
+      <div className="row"><Field label="Tema da janela"><select value={prefs.ui} onChange={(e) => setPrefs({ ui: e.target.value as Prefs["ui"] })}><option value="escuro">Escuro</option><option value="petroleo">Petróleo</option><option value="grafite">Grafite</option><option value="claro">Claro</option></select></Field>
         <Field label="Tema do terminal"><select value={prefs.term} onChange={(e) => setPrefs({ term: e.target.value })}>{Object.entries(TERM_THEMES).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select></Field>
         <Field label="Tamanho da letra"><select value={prefs.font} onChange={(e) => setPrefs({ font: Number(e.target.value) })}>{Array.from({ length: 19 }, (_, i) => i + 9).map((n) => <option key={n}>{n}</option>)}</select></Field></div>
       <Check on={prefs.colors} set={(colors) => setPrefs({ colors })}>Destacar IPs, interfaces, up e down em equipamentos sem cor própria</Check>

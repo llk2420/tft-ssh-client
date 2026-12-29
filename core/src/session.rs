@@ -30,7 +30,7 @@ pub struct Login {
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum Answer { HostKey { accept: bool }, Login { login: Login }, Cancel }
 #[derive(Debug)]
-pub enum Input { Data(Vec<u8>), Text(String), Resize(u16, u16), Answer(Answer), Record(bool), Close }
+pub enum Input { Data(Vec<u8>), Text(String), Resize(u16, u16), Answer(Answer), Record(bool), Break, Close }
 
 #[derive(Deserialize, Clone, Debug)]
 #[serde(rename_all = "camelCase")]

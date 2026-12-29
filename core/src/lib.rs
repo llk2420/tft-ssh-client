@@ -4,6 +4,7 @@ pub mod db;
 pub mod history;
 pub mod import;
 pub mod local;
+pub mod serial;
 pub mod net;
 pub mod session;
 pub mod ssh;

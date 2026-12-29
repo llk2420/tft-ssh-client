@@ -3,7 +3,7 @@ Unicode true
 !include FileFunc.nsh
 !define NOME "Twenty-four Twenty SSH Client"
 !define CURTO "TFT SSH Client"
-!define VERSAO "0.2.0"
+!define VERSAO "0.3.0"
 !define EXE "tft-ssh-client.exe"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall"
 !define ALVO "../target-win/x86_64-pc-windows-gnu/release"
