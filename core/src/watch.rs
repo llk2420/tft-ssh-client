@@ -104,9 +104,9 @@ mod tests {
     }
     #[test]
     fn telnet_cisco_com_enable_e_comando() {
-        let mut w = Watch::new(true, s("luis"), s("s1"), s("en"), s("show clock"));
-        assert_eq!(w.feed(b"\r\nUser Access Verification\r\n\r\nUsername: "), [Act::Send("luis".into())]);
-        assert_eq!(w.feed(b"luis\r\nPassword: "), [Act::Send("s1".into())]);
+        let mut w = Watch::new(true, s("noc"), s("s1"), s("en"), s("show clock"));
+        assert_eq!(w.feed(b"\r\nUser Access Verification\r\n\r\nUsername: "), [Act::Send("noc".into())]);
+        assert_eq!(w.feed(b"noc\r\nPassword: "), [Act::Send("s1".into())]);
         assert_eq!(w.feed(b"\r\nR1>"), [Act::Name("R1".into()), Act::LoggedIn, Act::Send("enable".into())]);
         assert_eq!(w.feed(b"enable\r\nPassword: "), [Act::Send("en".into())]);
         assert_eq!(w.feed(b"\r\nR1#"), [Act::Send("show clock".into())]);
