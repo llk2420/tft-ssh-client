@@ -28,7 +28,7 @@ No Windows, o ping usa a API `IcmpSendEcho`, que não pede administrador. Na ser
     cargo build --release -p sonda --features tauri/custom-protocol --target x86_64-pc-windows-gnu --target-dir target-win
     cd instalador && makensis tft-ssh-client.nsi
 
-O instalador sai em `instalador/TFT-SSH-Client-Instalador.exe`. O número da versão fica em cinco arquivos: `core/Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `ui/package.json` e `instalador/tft-ssh-client.nsi`.
+O instalador sai em `instalador/TFT-SSH-Client-Instalador.exe`. A pasta `downloads/` guarda o instalador e o zip da versão mais recente, com os códigos SHA-256 para conferência. O número da versão fica em cinco arquivos: `core/Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `ui/package.json` e `instalador/tft-ssh-client.nsi`.
 
 ## Testar
 
