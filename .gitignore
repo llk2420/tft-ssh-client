@@ -1,0 +1,6 @@
+target
+target-win
+node_modules
+dist
+instalador/*.exe
+src-tauri/gen
