@@ -146,14 +146,14 @@ fn import_preview(data: Vec<u8>, password: Option<String>) -> Res<import::Parsed
 #[tauri::command(async)]
 fn import_apply(a: AppHandle, s: S, items: Vec<import::Item>) -> Res<import::Applied> { let r = import::apply(&s.ctx.store, &items); changed(&a); r }
 #[tauri::command(async)]
-fn export_hosts(a: AppHandle, s: S, password: String) -> Res<String> { write_new(downloads(&a)?, "sonda-sessoes", "sonda", &import::export(&s.ctx.store, &password)?) }
+fn export_hosts(a: AppHandle, s: S, password: String) -> Res<String> { write_new(downloads(&a)?, "tft-ssh-sessoes", "tftssh", &import::export(&s.ctx.store, &password)?) }
 #[tauri::command(async)]
-fn export_credentials(a: AppHandle, s: S, ids: Vec<i64>, password: String) -> Res<String> { write_new(downloads(&a)?, "sonda-credenciais", "sondacred", &import::export_credentials(&s.ctx.store, &ids, &password)?) }
+fn export_credentials(a: AppHandle, s: S, ids: Vec<i64>, password: String) -> Res<String> { write_new(downloads(&a)?, "tft-ssh-credenciais", "tftcred", &import::export_credentials(&s.ctx.store, &ids, &password)?) }
 #[tauri::command(async)]
 fn import_credentials(a: AppHandle, s: S, data: Vec<u8>, password: String) -> Res<usize> { let r = import::import_credentials(&s.ctx.store, &data, &password); changed(&a); r }
 #[tauri::command(async)]
 fn backup_save(a: AppHandle, name: String, stamp: String, content: String) -> Res<String> {
-    let d = a.path().document_dir().map_err(|_| "pasta Documentos não encontrada".to_string())?.join("Sonda").join("Backups");
+    let d = a.path().document_dir().map_err(|_| "pasta Documentos não encontrada".to_string())?.join("TFT SSH Client").join("Backups");
     write_new(d, &format!("{name} {stamp}"), "txt", content.as_bytes())
 }
 
@@ -168,10 +168,10 @@ fn history_delete(s: S, id: i64) -> Res<()> { history::delete(&s.ctx.store, &s.c
 async fn window_open(a: AppHandle, query: String) -> Res<()> {
     if !query.chars().all(|c| c.is_ascii_alphanumeric() || "=&.-_:%".contains(c)) { return Err("destino inválido".into()); }
     let n = a.state::<App>().windows.fetch_add(1, Ordering::Relaxed);
-    WebviewWindowBuilder::new(&a, format!("w-{}-{n}", now()), WebviewUrl::App(format!("index.html?{query}").into())).title("Sonda").inner_size(1100.0, 720.0).disable_drag_drop_handler().enable_clipboard_access().build().map_err(|_| "não foi possível abrir a janela".to_string())?;
+    WebviewWindowBuilder::new(&a, format!("w-{}-{n}", now()), WebviewUrl::App(format!("index.html?{query}").into())).title("Twenty-four Twenty SSH Client").inner_size(1100.0, 720.0).disable_drag_drop_handler().enable_clipboard_access().build().map_err(|_| "não foi possível abrir a janela".to_string())?;
     Ok(())
 }
-/// Site claude.ai em janela própria, sem acesso às funções da Sonda.
+/// Site claude.ai em janela própria, sem acesso às funções do aplicativo.
 #[tauri::command]
 async fn claude_open(a: AppHandle) -> Res<()> {
     if let Some(w) = a.get_webview_window("claude") { let _ = w.unminimize(); return w.set_focus().map_err(e); }
@@ -189,7 +189,7 @@ fn main() {
             let ctx = Ctx { store, history_dir: dir.join("historico") };
             let _ = history::prune(&ctx.store, &ctx.history_dir);
             app.manage(App { ctx, sessions: Default::default(), owners: Default::default(), windows: Default::default() });
-            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into())).title("Sonda").inner_size(1280.0, 800.0).min_inner_size(760.0, 480.0).disable_drag_drop_handler().enable_clipboard_access().build()?;
+            WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into())).title("Twenty-four Twenty SSH Client").inner_size(1280.0, 800.0).min_inner_size(760.0, 480.0).disable_drag_drop_handler().enable_clipboard_access().build()?;
             Ok(())
         })
         .on_window_event(|w, ev| if let tauri::WindowEvent::Destroyed = ev {
@@ -201,5 +201,5 @@ fn main() {
             credentials, credential_save, credential_copy, credential_delete, group_save, group_delete, key_files,
             import_preview, import_apply, export_hosts, export_credentials, import_credentials, backup_save, history_list, history_read, history_delete, window_open, claude_open])
         .run(tauri::generate_context!())
-        .expect("não foi possível abrir a Sonda");
+        .expect("não foi possível abrir o TFT SSH Client");
 }

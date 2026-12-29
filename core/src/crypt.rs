@@ -42,7 +42,7 @@ pub fn is_file(data: &[u8]) -> bool {
 pub fn open_file(kind: u8, password: &str, data: &[u8]) -> Res<Vec<u8>> {
     let head = MAGIC.len() + 1 + 16;
     if !is_file(data) || data.len() < head + 24 + 16 {
-        return Err("este não é um arquivo exportado pela Sonda".into());
+        return Err("este não é um arquivo exportado pelo TFT SSH Client".into());
     }
     if data[MAGIC.len()] != kind {
         return Err("o arquivo é de outro tipo (sessões e credenciais são separados)".into());

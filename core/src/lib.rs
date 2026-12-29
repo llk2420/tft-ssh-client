@@ -1,4 +1,4 @@
-//! Núcleo da Sonda: conexões, rede, banco e cofre. Não depende da interface.
+//! Núcleo do TFT SSH Client: conexões, rede, banco e cofre. Não depende da interface.
 pub mod crypt;
 pub mod db;
 pub mod history;

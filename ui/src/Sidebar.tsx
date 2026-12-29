@@ -11,7 +11,7 @@ export function HostBox({ host, folderId, onClose }: { host?: Host; folderId?: n
   return <Modal title={host ? "Editar host" : "Novo host"} onClose={onClose}><form onSubmit={async (e) => { e.preventDefault(); const port = Number(v.port); if (!Number.isInteger(port) || port < 1 || port > 65535) return setErr("a porta vai de 1 a 65535");
     try { await call("host_save", { host: { id: host?.id ?? null, name: v.name, address: v.address, port, protocol: v.protocol, folderId: v.folderId ? Number(v.folderId) : null, credentialId: v.credentialId ? Number(v.credentialId) : null, legacy } }); onClose(); } catch (x) { setErr(msg(x)); } }}>
     <Field label="IP ou endereço"><input autoFocus value={v.address} onChange={set("address")} spellCheck={false} /></Field>
-    <Field label="Nome" hint="Em branco, a Sonda usa o nome que o equipamento mostrar."><input value={v.name} onChange={set("name")} /></Field>
+    <Field label="Nome" hint="Em branco, o TFT SSH Client usa o nome que o equipamento mostrar."><input value={v.name} onChange={set("name")} /></Field>
     <div className="row"><Field label="Protocolo"><select value={v.protocol} onChange={set("protocol")}><option value="ssh">SSH</option><option value="telnet">Telnet</option></select></Field><Field label="Porta"><input inputMode="numeric" value={v.port} onChange={set("port")} /></Field></div>
     <Field label="Pasta"><select value={v.folderId} onChange={set("folderId")}><option value="">Sem pasta</option>{paths(tree.folders).map(([id, p]) => <option key={id} value={id}>{p}</option>)}</select></Field>
     <Field label="Login"><select value={v.credentialId} onChange={set("credentialId")}><option value="">Perguntar ao conectar</option>{creds.credentials.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
@@ -83,13 +83,13 @@ export function Sidebar({ open }: { open(s: Spec): void }) {
     try { await preview(null); } catch (x) { if (msg(x) !== "SENHA") return toast(msg(x), true); show(<Ask title="Arquivo protegido" ok="Abrir" onClose={close} fields={[{ name: "p", label: "Senha do arquivo", type: "password" }]} run={(v) => preview(v.p)} />); }
   };
   const more: MenuItem[] = [
-    { label: "Importar (CSV, MobaXterm ou Sonda)…", run: () => file.current!.click() },
+    { label: "Importar (CSV, MobaXterm ou TFT SSH Client)…", run: () => file.current!.click() },
     { label: "Exportar sessões…", off: !tree.hosts.length, run: () => show(<Ask title="Exportar sessões" ok="Exportar" onClose={close} text={<p>Gera um arquivo criptografado em Downloads com hosts e pastas. Usuários e senhas não vão.</p>} fields={[{ name: "p", label: "Senha do arquivo", type: "password", hint: "Pelo menos 12 caracteres." }, { name: "r", label: "Repita a senha", type: "password" }]} run={async (v) => { if (v.p !== v.r) throw "as duas senhas não são iguais"; toast(`Salvo em ${await call<string>("export_hosts", { password: v.p })}`); }} />) },
     { label: "Adicionar roteadores públicos", run: () => run(call("public_routers").then(() => toast("Pasta “Roteadores públicos” pronta: acesso por Telnet para ver a internet de fora."))) },
   ];
   return <aside style={{ width: env.prefs.sidebar }}>
     <div className="side-top"><input type="search" placeholder="Buscar host, IP ou pasta" aria-label="Buscar nas sessões" value={q} onChange={(e) => setQ(e.target.value)} /></div>
-    <div className="side-tools"><button onClick={() => show(<HostBox onClose={close} />)}>+ Host</button><button onClick={() => folder(null)}>+ Pasta</button><button aria-label="Mais opções" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ x: r.left, y: r.bottom + 4, items: more }); }}>Mais ▾</button><input ref={file} type="file" hidden accept=".csv,.txt,.mxtsessions,.sonda" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) pick(f); }} /></div>
+    <div className="side-tools"><button onClick={() => show(<HostBox onClose={close} />)}>+ Host</button><button onClick={() => folder(null)}>+ Pasta</button><button aria-label="Mais opções" onClick={(e) => { const r = e.currentTarget.getBoundingClientRect(); setMenu({ x: r.left, y: r.bottom + 4, items: more }); }}>Mais ▾</button><input ref={file} type="file" hidden accept=".csv,.txt,.mxtsessions,.tftssh,.sonda" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) pick(f); }} /></div>
     <div className={"tree" + (over === "root" ? " over" : "")} role="tree" {...dnd("root", null, drop(null))}>
       {found ? (found.length ? found.slice(0, 200).map((h) => hostRow(h, 0, `q${h.id}`)) : <p className="empty">Nada encontrado.</p>) : <>
         {recent.length > 0 && <><h3>Recentes</h3>{recent.map((h) => hostRow(h, 0, `r${h.id}`, undefined, <small>{when(h.lastUsedAt!).slice(0, 5)}</small>))}</>}

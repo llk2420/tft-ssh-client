@@ -1,6 +1,6 @@
 {
-  "productName": "Sonda",
-  "version": "0.1.0",
+  "productName": "Twenty-four Twenty SSH Client",
+  "version": "0.2.0",
   "identifier": "br.sonda.app",
   "build": {
     "frontendDist": "../ui/dist",

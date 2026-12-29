@@ -1,2 +1,2 @@
-{ "identifier": "default", "description": "Janelas da Sonda. A janela do Claude fica de fora.", "windows": ["main", "w-*"],
+{ "identifier": "default", "description": "Janelas do aplicativo. A janela do Claude fica de fora.", "windows": ["main", "w-*"],
   "permissions": ["core:default", "core:window:allow-set-title", "core:window:allow-destroy"] }

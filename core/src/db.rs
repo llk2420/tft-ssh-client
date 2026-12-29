@@ -124,7 +124,7 @@ impl Store {
         match v {
             0 => c.execute_batch(&format!("BEGIN; {SCHEMA} PRAGMA user_version=1; COMMIT;")).map_err(e)?,
             1 => {}
-            _ => return Err("o banco foi criado por uma versão mais nova da Sonda".into()),
+            _ => return Err("o banco foi criado por uma versão mais nova do TFT SSH Client".into()),
         }
         Ok(Store(Mutex::new(c)))
     }

@@ -159,7 +159,7 @@ export const Term = forwardRef<TermHandle, { spec: Spec; active: boolean; onInfo
       {panel?.type === "hostKey" && <KeyPanel k={panel} go={(accept) => answer({ type: "hostKey", accept })} />}
       {panel?.type === "login" && device && <LoginPanel p={panel} address={spec.address} go={(login) => answer({ type: "login", login })} cancel={() => panel.telnet ? answer({ type: "hostKey", accept: false }) : onClose()} />}
       {(panel?.type === "error" || panel?.type === "exit") && <div className="bar" role="alert"><span className="grow pre">{panel.type === "error" && panel.kind === "hostkey-changed" ? <><b>Conexão bloqueada: </b>{panel.message}{"\n"}Pode ser um equipamento trocado, ou alguém interceptando a conexão.</> : panel.message}</span>
-        {panel.type === "error" && panel.kind === "hostkey-changed" && <button className="danger" onClick={() => env.show(<Ask title="É mesmo outro equipamento?" ok="Sim, é outro equipamento" danger onClose={() => env.show(null)} run={() => connect(true)} text={<p>Confirme só se você sabe que ele foi trocado ou reinstalado, ou que o IP passou para outro. A Sonda mostra a chave nova para conferir e esquece o nome, o login e o histórico do antigo.</p>} />)}>É outro equipamento…</button>}
+        {panel.type === "error" && panel.kind === "hostkey-changed" && <button className="danger" onClick={() => env.show(<Ask title="É mesmo outro equipamento?" ok="Sim, é outro equipamento" danger onClose={() => env.show(null)} run={() => connect(true)} text={<p>Confirme só se você sabe que ele foi trocado ou reinstalado, ou que o IP passou para outro. O TFT SSH Client mostra a chave nova para conferir e esquece o nome, o login e o histórico do antigo.</p>} />)}>É outro equipamento…</button>}
         {panel.type === "error" && panel.kind === "algorithms" && <button onClick={() => { legacy.current = true; connect(); }} title="Algoritmos fracos, só para equipamento que não dá para atualizar. Fica salvo neste host.">Conectar com algoritmos antigos</button>}
         {panel.type === "error" && panel.kind === "refused" && device && <button onClick={() => onOther(spec.kind === "ssh" ? "telnet" : "ssh")}>Tentar por {spec.kind === "ssh" ? "Telnet" : "SSH"}</button>}
         <button onClick={onClose}>Fechar aba</button><button className="primary" onClick={() => connect()}>{panel.type === "exit" ? (device ? "Reconectar" : "Abrir de novo") : "Tentar de novo"}</button></div>}
@@ -174,7 +174,7 @@ function PasteBox({ text, lines, bad, go, onClose }: { text: string; lines: numb
 }
 function KeyPanel({ k, go }: { k: Extract<State, { type: "hostKey" }>; go(ok: boolean): void }) {
   return <div className="panel" role="dialog" aria-label="Chave do servidor"><h2>{k.previous ? "Chave nova do servidor" : "Primeira conexão com este servidor"}</h2>
-    <p>Confira se a impressão digital é a do equipamento em <b>{at(k.address, k.port, "ssh")}</b>. Se ela mudar depois, a Sonda bloqueia a conexão.</p>
+    <p>Confira se a impressão digital é a do equipamento em <b>{at(k.address, k.port, "ssh")}</b>. Se ela mudar depois, o TFT SSH Client bloqueia a conexão.</p>
     <dl><dt>Algoritmo</dt><dd>{k.algorithm}</dd><dt>Impressão digital</dt><dd className="mono">{k.fingerprint}</dd>{k.previous && <><dt>Anterior</dt><dd className="mono">{k.previous}</dd></>}</dl>
     <footer><button autoFocus onClick={() => go(false)}>Cancelar</button><button className="primary" onClick={() => go(true)}>Confiar e conectar</button></footer></div>;
 }

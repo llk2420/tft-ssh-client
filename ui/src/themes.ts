@@ -4,7 +4,7 @@ const t = (background: string, foreground: string, cursor: string, c: string): I
   return { background, foreground, cursor, cursorAccent: background, selectionBackground: foreground + "44", black, red, green, yellow, blue, magenta, cyan, white, brightBlack, brightRed, brightGreen, brightYellow, brightBlue, brightMagenta, brightCyan, brightWhite };
 };
 export const TERM_THEMES: Record<string, [string, ITheme]> = {
-  sonda: ["Sonda", t("#0b151a", "#d5e2e6", "#2dd4bf", "1b2a31 f0716f 5fd38d e8b95b 6aa8f7 c792ea 45cfc4 d5e2e6 5b7480 ff8f8c 7ee7a8 f7cf7c 8cc0ff dcb0f7 6be5da ffffff")],
+  sonda: ["TFT", t("#0b151a", "#d5e2e6", "#2dd4bf", "1b2a31 f0716f 5fd38d e8b95b 6aa8f7 c792ea 45cfc4 d5e2e6 5b7480 ff8f8c 7ee7a8 f7cf7c 8cc0ff dcb0f7 6be5da ffffff")],
   preto: ["Preto", t("#000000", "#e6e6e6", "#ffffff", "000000 ff5c57 3ddc84 ffcb6b 5ca7ff d787ff 34d5e0 e6e6e6 6b6b6b ff7d79 6ff0a7 ffdd94 8cc2ff e5adff 74e9f0 ffffff")],
   noite: ["Noite", t("#1a1b26", "#c0caf5", "#c0caf5", "15161e f7768e 9ece6a e0af68 7aa2f7 bb9af7 7dcfff a9b1d6 565f89 ff899d b0dd7f f0c27d 92b4ff cbb0ff 9adcff ffffff")],
   mata: ["Mata", t("#0f1a12", "#cfe3d0", "#8bd17c", "17241a e27d74 8bd17c d9bf6d 7fb2d9 c39bd3 72cdb8 cfe3d0 5d7a62 f0978f a5e397 ead58c 9dc7e8 d6b5e3 92e0ce ffffff")],

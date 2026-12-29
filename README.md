@@ -1,4 +1,6 @@
-# Sonda
+# Twenty-four Twenty SSH Client
+
+Nome curto: TFT SSH Client.
 
 Cliente SSH e Telnet para Windows com ping, tracert, mtr e teste de porta na mesma janela.
 
@@ -11,7 +13,11 @@ Cliente SSH e Telnet para Windows com ping, tracert, mtr e teste de porta na mes
 
     cd ui && npm ci && npm run build && cd ..
     cargo build --release -p sonda --features tauri/custom-protocol --target x86_64-pc-windows-gnu --target-dir target-win
-    cd instalador && makensis sonda.nsi
+    cd instalador && makensis tft-ssh-client.nsi
+
+## Nomes internos
+
+O programa se chamava Sonda até a 0.1.0. Estes nomes não mudaram, para manter os dados já salvos: identificador e pasta `br.sonda.app`, `sonda.db`, serviço `Sonda` no Cofre do Windows, início dos arquivos exportados, e os pacotes `sonda` e `sonda-core`. A importação aceita também os arquivos antigos `.sonda` e `.sondacred`.
 
 ## Testar
 
