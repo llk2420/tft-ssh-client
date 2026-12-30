@@ -54,10 +54,6 @@ Para atualizar, abra **Configurações > Atualização** e clique em **Verificar
 
 O SSH foi testado contra um servidor OpenSSH. O Telnet e a serial foram testados contra um console Cisco simulado. As ferramentas de rede e a serial também rodaram no Wine, um simulador de Windows. Ainda falta confirmar no uso real: a janela em um Windows de verdade, o terminal local, um cabo serial físico, equipamentos de cada fabricante e IPv6.
 
-## Autor
-
-Criado por **Lucas Hefler Barreto**, com ajuda do Claude no desenvolvimento.
-
 ## Licença
 
 O código deste repositório ainda não tem uma licença definida. As bibliotecas usadas e as licenças delas estão em [LICENCAS.txt](LICENCAS.txt). A lista de fabricantes por MAC tem licença própria, em [ui/src/oui.LICENSE.txt](ui/src/oui.LICENSE.txt).
