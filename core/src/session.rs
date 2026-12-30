@@ -48,6 +48,8 @@ impl Sessions {
         self.map.lock().unwrap().insert(id, tx);
         (id, rx, Done(id, self.map.clone()))
     }
+    pub fn count(&self) -> usize { self.map.lock().unwrap().len() }
+    pub fn close_all(&self) { for t in self.map.lock().unwrap().values() { let _ = t.send(Input::Close); } }
     pub fn send(&self, id: u64, i: Input) -> Res<()> {
         self.map.lock().unwrap().get(&id).and_then(|t| t.send(i).ok()).ok_or("sessão encerrada".into())
     }

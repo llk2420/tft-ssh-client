@@ -20,6 +20,13 @@ Os arquivos exportados usam Argon2id para derivar a chave e XChaCha20-Poly1305 p
 - Senhas salvas digitadas pelo menu vão direto para a conexão, sem passar pela tela do programa.
 - O programa não tem telemetria nem servidor próprio. Os testes de rede e as conexões saem direto do seu computador.
 
+## Atualização
+
+- O programa só consulta o GitHub quando você clica em **Verificar atualização**, ou em **Baixar e instalar**.
+- O download usa HTTPS, e o arquivo só é instalado se o tamanho e o SHA-256 forem os publicados no repositório.
+- Essa conferência protege contra arquivo corrompido ou trocado no caminho. Ela não protege se alguém conseguir gravar no repositório, então use verificação em duas etapas na sua conta do GitHub.
+- O código de acesso fica no Cofre do Windows e só é enviado ao GitHub. Crie com permissão apenas de leitura e só para este repositório.
+
 ## O que depende de você
 
 - Backups de configuração costumam conter senhas e comunidades SNMP. Não envie esses arquivos para este repositório.

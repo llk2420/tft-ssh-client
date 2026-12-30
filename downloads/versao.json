@@ -1,0 +1,18 @@
+{
+  "versao": "0.4.0",
+  "data": "29/12/2026",
+  "novidades": [
+    "Botão de atualização em Configurações, na aba Atualização. O programa verifica a versão nova no GitHub, baixa, confere e instala.",
+    "O instalador consegue atualizar sem perguntas e abre o programa de novo no fim."
+  ],
+  "instalador": {
+    "arquivo": "TFT-SSH-Client-Instalador.exe",
+    "sha256": "5105db866c636de7049645c038b575a700a2c91096e49b4968f7af6a88e73e59",
+    "bytes": 4509884
+  },
+  "portatil": {
+    "arquivo": "TFT-SSH-Client-portatil.zip",
+    "sha256": "74a059fd3317dd09e2027bcd709d358caa7f10cf3997cd99c5716f3705b0b6d9",
+    "bytes": 5711740
+  }
+}

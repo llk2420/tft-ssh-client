@@ -9,6 +9,7 @@ pub mod net;
 pub mod session;
 pub mod ssh;
 pub mod telnet;
+pub mod update;
 pub mod vault;
 pub mod watch;
 

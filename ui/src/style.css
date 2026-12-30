@@ -29,3 +29,4 @@ input:not([type=checkbox]),select,textarea{background:var(--bg);border:1px solid
 select{appearance:none;padding-right:26px;background-image:linear-gradient(45deg,transparent 50%,var(--soft) 50%),linear-gradient(-45deg,transparent 50%,var(--soft) 50%);background-size:5px 5px;background-position:right 14px center,right 9px center;background-repeat:no-repeat}option{background:var(--side);color:var(--text)}
 details.adv{margin:12px 0}details.adv summary{color:var(--soft);cursor:pointer}
 .row>.again{margin:9px 0}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:12px 0}.update ul,.update ol{margin:6px 0 10px;padding-left:20px}.update li{margin:4px 0}.update .tools{align-items:center}.update .tools p{flex:1}.update button.link{padding:0;color:var(--accent)}progress{width:100%;height:8px;accent-color:var(--fill)}

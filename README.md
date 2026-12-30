@@ -18,6 +18,7 @@
 | **Serial (COM)** | Acessar o console pelo cabo, com backup e Break | Botão Serial |
 | **Terminal local** | PowerShell, Prompt de comando e WSL em abas | Botão + Terminal |
 | **Comandos prontos** | Biblioteca com 34 consultas, para 7 sistemas de equipamento | Botão Comandos |
+| **Atualização** | Baixar e instalar a versão nova do programa | Configurações, aba Atualização |
 | **Backup** | Salvar a configuração do equipamento em arquivo | Botão direito na aba |
 
 O ping, o tracert e o MTR são do próprio programa: não chamam o `ping.exe` nem pedem administrador.
@@ -26,13 +27,13 @@ O ping, o tracert e o MTR são do próprio programa: não chamam o `ping.exe` ne
 
 ## Instalar
 
-1. Baixe o [TFT-SSH-Client-Instalador.exe](downloads/TFT-SSH-Client-Instalador.exe), versão 0.3.0. Na página que abrir, clique no botão de download.
+1. Baixe o [TFT-SSH-Client-Instalador.exe](downloads/TFT-SSH-Client-Instalador.exe), versão 0.4.0. Na página que abrir, clique no botão de download.
 2. Abra o arquivo. A instalação é só para o seu usuário e não pede administrador.
 3. O programa ainda não tem assinatura digital, então o Windows pode avisar que o editor é desconhecido. Clique em **Mais informações** e em **Executar assim mesmo**.
 
 Também existe a [versão portátil, em zip](downloads/TFT-SSH-Client-portatil.zip). Extraia a pasta inteira, porque o `WebView2Loader.dll` precisa ficar ao lado do programa. As duas versões usam o WebView2 da Microsoft, que normalmente já vem no Windows 10 e 11.
 
-Para atualizar, feche o programa e rode o instalador novo. Hosts, senhas e histórico continuam salvos.
+Para atualizar, abra **Configurações > Atualização** e clique em **Verificar atualização** (a partir da versão 0.4.0). Também dá para fechar o programa e rodar o instalador novo. Hosts, senhas e histórico continuam salvos. Veja os detalhes no [guia de uso](docs/guia-de-uso.md#atualização).
 
 ## Documentação
 
@@ -46,7 +47,7 @@ Para atualizar, feche o programa e rode o instalador novo. Hosts, senhas e hist�
 ## O que ainda não faz
 
 - Transferência de arquivos (SFTP), túneis e agente de chaves SSH.
-- Atualização automática.
+- Atualização sem clique: o programa só procura versão nova quando você pede.
 - Histórico e lista de hosts para conexões seriais.
 
 ## O que já foi testado

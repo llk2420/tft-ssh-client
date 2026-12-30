@@ -69,6 +69,23 @@ Hosts já cadastrados não são alterados. A exportação de sessões leva hosts
 
 Em **Configurações > Aparência e terminal** há quatro temas de janela (Escuro, Petróleo, Grafite e Claro), temas do terminal e o tamanho da letra. O padrão é o Escuro, com detalhes em vermelho discreto.
 
+## Atualização
+
+Em **Configurações > Atualização**, clique em **Verificar atualização**. Se houver versão nova, o programa mostra as novidades e o botão **Baixar e instalar**. No fim ele fecha, atualiza e abre de novo. As abas abertas são encerradas. Hosts, senhas e histórico continuam salvos.
+
+Na versão portátil, o zip novo é salvo na pasta Downloads, e você troca a pasta.
+
+### Código de acesso, enquanto o repositório for privado
+
+Com o repositório privado, o programa precisa de um código de acesso do GitHub para ler as versões. A tela pede o código na primeira vez:
+
+1. Abra a página do GitHub pelo link da própria tela.
+2. Em **Repository access**, escolha **Only select repositories** e marque `tft-ssh-client`.
+3. Em **Permissions**, deixe só **Contents** como **Read-only**.
+4. Clique em **Generate token**, copie o código e cole no programa.
+
+O código fica no Cofre do Windows. Quando ele vencer, a tela pede outro. Se o repositório for público, nada disso é necessário.
+
 ## Atalhos
 
 | Atalho | Ação |

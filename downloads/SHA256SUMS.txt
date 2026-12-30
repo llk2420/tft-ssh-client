@@ -1,2 +1,2 @@
-32f0a87e1eb8a8d1602abbc33b638f8f07c8f32af1e9e2185ce8a2228be2fe49  TFT-SSH-Client-Instalador.exe
-4d76ce9dd5d188a29ab777dec9b417bfef878ed6b8a6dd5d1ba182f38afecd4f  TFT-SSH-Client-portatil.zip
+5105db866c636de7049645c038b575a700a2c91096e49b4968f7af6a88e73e59  TFT-SSH-Client-Instalador.exe
+74a059fd3317dd09e2027bcd709d358caa7f10cf3997cd99c5716f3705b0b6d9  TFT-SSH-Client-portatil.zip

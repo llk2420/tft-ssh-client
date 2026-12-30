@@ -1,10 +1,10 @@
 #![cfg_attr(all(windows, not(debug_assertions)), windows_subsystem = "windows")]
 use serde::{Deserialize, Serialize};
-use sonda_core::{db::*, e, history, import, local, net, now, serial, session::*, ssh, telnet, Res};
-use std::{fs, path::PathBuf, sync::{atomic::{AtomicU32, Ordering}, Arc, Mutex}};
+use sonda_core::{db::*, e, history, import, local, net, now, serial, session::*, ssh, telnet, update, Res};
+use std::{fs, path::PathBuf, sync::{atomic::{AtomicBool, AtomicU32, Ordering}, Arc, Mutex}};
 use tauri::{ipc::{Channel, InvokeResponseBody}, AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindow, WebviewWindowBuilder};
 
-struct App { ctx: Ctx, sessions: Sessions, owners: Mutex<Vec<(String, u64)>>, windows: AtomicU32 }
+struct App { ctx: Ctx, sessions: Sessions, owners: Mutex<Vec<(String, u64)>>, windows: AtomicU32, updating: AtomicBool }
 type S<'a> = State<'a, App>;
 type Out = Channel<InvokeResponseBody>;
 
@@ -185,6 +185,60 @@ async fn claude_open(a: AppHandle) -> Res<()> {
     Ok(())
 }
 
+fn source(token: Option<String>) -> Res<update::Source> {
+    // só na compilação de teste dá para apontar para outro endereço
+    let base = if cfg!(debug_assertions) { std::env::var("SONDA_ATUALIZACAO").ok() } else { None };
+    update::Source::new(base.as_deref().unwrap_or(update::SOURCE), token)
+}
+/// A versão portátil não tem o desinstalador ao lado.
+fn portable() -> bool { !std::env::current_exe().ok().and_then(|p| Some(p.parent()?.join("desinstalar.exe").exists())).unwrap_or(false) }
+#[derive(Serialize)]
+struct UpdateInfo { version: &'static str, token: bool, portable: bool, sessions: usize }
+#[tauri::command(async)]
+fn update_info(s: S) -> UpdateInfo { UpdateInfo { version: env!("CARGO_PKG_VERSION"), token: update::token().ok().flatten().is_some(), portable: portable(), sessions: s.sessions.count() } }
+#[derive(Serialize)]
+struct UpdateFound { newer: bool, manifest: update::Manifest }
+/// Com `token`, testa o código novo e só guarda se ele funcionar.
+#[tauri::command(async)]
+fn update_check(token: Option<String>) -> Res<UpdateFound> {
+    let new = token.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
+    let manifest = source(match &new { Some(t) => Some(t.clone()), None => update::token()? })?.manifest()?;
+    if let Some(t) = &new { update::set_token(Some(t))?; }
+    Ok(UpdateFound { newer: update::newer(&manifest.versao, env!("CARGO_PKG_VERSION")), manifest })
+}
+#[tauri::command(async)]
+fn update_forget() -> Res<()> { update::set_token(None) }
+#[tauri::command(async)]
+fn update_token_page() -> Res<()> {
+    #[cfg(windows)]
+    let r = std::process::Command::new("rundll32.exe").args(["url.dll,FileProtocolHandler", update::TOKEN_PAGE]).spawn();
+    #[cfg(not(windows))]
+    let r = std::process::Command::new("xdg-open").arg(update::TOKEN_PAGE).spawn();
+    r.map(|_| ()).map_err(|_| "não foi possível abrir o navegador".into())
+}
+struct Busy<'a>(&'a AtomicBool);
+impl Drop for Busy<'_> { fn drop(&mut self) { self.0.store(false, Ordering::SeqCst); } }
+/// Instalado: roda o instalador e fecha. Portátil: salva o zip em Downloads e devolve o caminho.
+#[tauri::command(async)]
+fn update_install(a: AppHandle, s: S, progress: Channel<u8>) -> Res<Option<String>> {
+    if s.updating.swap(true, Ordering::SeqCst) { return Err("a atualização já está em andamento".into()); }
+    let _busy = Busy(&s.updating);
+    let src = source(update::token()?)?;
+    let m = src.manifest()?;
+    if !update::newer(&m.versao, env!("CARGO_PKG_VERSION")) { return Err("você já tem a versão mais nova".into()); }
+    let portable = portable();
+    let p = if portable { &m.portatil } else { &m.instalador };
+    let last = std::cell::Cell::new(255);
+    let data = src.download(p, |n, all| { let v = (n.min(all) * 100 / all) as u8; if v != last.replace(v) { let _ = progress.send(v); } })?;
+    if portable { return write_new(downloads(&a)?, &format!("TFT SSH Client {}", m.versao), "zip", &data).map(Some); }
+    let file = update::save_installer(&m.instalador.arquivo, &data)?;
+    std::process::Command::new(&file).args(["/S", "/ATUALIZA"]).spawn().map_err(|_| "não foi possível abrir o instalador".to_string())?;
+    s.sessions.close_all();
+    std::thread::sleep(std::time::Duration::from_millis(500)); // tempo para o histórico terminar de gravar
+    a.exit(0);
+    Ok(None)
+}
+
 fn main() {
     tauri::Builder::default()
         .setup(|app| {
@@ -194,7 +248,8 @@ fn main() {
             let store = Arc::new(Store::open(&dir.join("sonda.db")).map_err(|m| format!("banco de dados: {m}"))?);
             let ctx = Ctx { store, history_dir: dir.join("historico") };
             let _ = history::prune(&ctx.store, &ctx.history_dir);
-            app.manage(App { ctx, sessions: Default::default(), owners: Default::default(), windows: Default::default() });
+            app.manage(App { ctx, sessions: Default::default(), owners: Default::default(), windows: Default::default(), updating: Default::default() });
+            std::thread::spawn(|| update::clean(&std::env::temp_dir()));
             WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into())).title("Twenty-four Twenty SSH Client").inner_size(1280.0, 800.0).min_inner_size(760.0, 480.0).disable_drag_drop_handler().enable_clipboard_access().build()?;
             Ok(())
         })
@@ -205,7 +260,7 @@ fn main() {
         .invoke_handler(tauri::generate_handler![session_open, session_write, session_send, session_resize, session_answer, session_record, session_close, session_break, serial_ports, session_send_secret,
             tree, host_save, host_name, host_delete, host_history, folder_save, folder_delete, reorder, shortcut, public_routers,
             credentials, credential_save, credential_copy, credential_delete, group_save, group_delete, key_files,
-            import_preview, import_apply, export_hosts, export_credentials, import_credentials, backup_save, history_list, history_read, history_delete, window_open, claude_open])
+            import_preview, import_apply, export_hosts, export_credentials, import_credentials, backup_save, history_list, history_read, history_delete, window_open, claude_open, update_info, update_check, update_forget, update_token_page, update_install])
         .run(tauri::generate_context!())
         .expect("não foi possível abrir o TFT SSH Client");
 }

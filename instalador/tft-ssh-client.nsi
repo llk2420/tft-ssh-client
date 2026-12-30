@@ -3,7 +3,7 @@ Unicode true
 !include FileFunc.nsh
 !define NOME "Twenty-four Twenty SSH Client"
 !define CURTO "TFT SSH Client"
-!define VERSAO "0.3.0"
+!define VERSAO "0.4.0"
 !define EXE "tft-ssh-client.exe"
 !define DESINST "Software\Microsoft\Windows\CurrentVersion\Uninstall"
 !define ALVO "../target-win/x86_64-pc-windows-gnu/release"
@@ -25,7 +25,34 @@ Page directory
 Page instfiles
 UninstPage uninstConfirm
 UninstPage instfiles
+Var ATUALIZA
+; O botão de atualização do programa chama com /S /ATUALIZA: espera ele fechar e abre de novo no fim.
+Function .onInit
+  ${GetParameters} $0
+  ClearErrors
+  ${GetOptions} $0 "/ATUALIZA" $1
+  ${IfNot} ${Errors}
+    StrCpy $ATUALIZA 1
+  ${EndIf}
+FunctionEnd
 Section
+  ${If} $ATUALIZA == 1
+  ${AndIf} ${FileExists} "$INSTDIR\${EXE}"
+    ${For} $3 1 40
+      ClearErrors
+      FileOpen $4 "$INSTDIR\${EXE}" a
+      ${IfNot} ${Errors}
+        FileClose $4
+        ${Break}
+      ${EndIf}
+      Sleep 500
+    ${Next}
+    ${If} ${Errors}
+      MessageBox MB_OK|MB_ICONEXCLAMATION "O ${CURTO} não fechou a tempo. Feche todas as janelas dele e tente atualizar de novo."
+      SetErrorLevel 2
+      Abort
+    ${EndIf}
+  ${EndIf}
   ; Tira o programa antigo (Sonda 0.1.0). Os dados salvos ficam em outra pasta e continuam valendo.
   ReadRegStr $1 HKCU "${DESINST}\Sonda" "DisplayIcon"
   ${If} $1 != ""
@@ -72,6 +99,9 @@ Section
   ${EndIf}
   ${If} $0 == ""
     MessageBox MB_OK|MB_ICONINFORMATION "Falta o WebView2 da Microsoft, que normalmente já vem no Windows. Instale por: developer.microsoft.com/microsoft-edge/webview2" /SD IDOK
+  ${EndIf}
+  ${If} $ATUALIZA == 1
+    Exec '"$INSTDIR\${EXE}"'
   ${EndIf}
 SectionEnd
 Section "Uninstall"

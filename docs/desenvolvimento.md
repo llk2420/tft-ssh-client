@@ -10,6 +10,7 @@ O programa usa Rust e [Tauri 2](https://tauri.app) na parte nativa, e React com 
 | `core/src/net/` | Terminal de rede: `icmp.rs` envia os pacotes, `tools.rs` tem os comandos, `mod.rs` tem a linha de comando |
 | `core/src/ssh.rs`, `telnet.rs`, `serial.rs`, `local.rs` | Um arquivo por tipo de conexão |
 | `core/src/session.rs` | Tipos comuns: o que entra e o que sai de uma sessão |
+| `core/src/update.rs` | Consulta a versão nova no GitHub, baixa e confere |
 | `core/src/watch.rs` | Lê o prompt: nome do equipamento, login do Telnet e enable |
 | `src-tauri/` | Janela e comandos chamados pela interface |
 | `ui/` | Interface |
@@ -28,7 +29,9 @@ No Windows, o ping usa a API `IcmpSendEcho`, que não pede administrador. Na ser
     cargo build --release -p sonda --features tauri/custom-protocol --target x86_64-pc-windows-gnu --target-dir target-win
     cd instalador && makensis tft-ssh-client.nsi
 
-O instalador sai em `instalador/TFT-SSH-Client-Instalador.exe`. A pasta `downloads/` guarda o instalador e o zip da versão mais recente, com os códigos SHA-256 para conferência. O número da versão fica em cinco arquivos: `core/Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `ui/package.json` e `instalador/tft-ssh-client.nsi`.
+O instalador sai em `instalador/TFT-SSH-Client-Instalador.exe`. Para publicar, descreva a versão no `CHANGELOG.md` e rode `python3 instalador/publicar.py`, que prepara a pasta `downloads/`. O botão de atualização lê o arquivo `downloads/versao.json` da branch `main`, então a versão nova aparece para o usuário assim que essa pasta é enviada.
+
+A pasta `downloads/` guarda o instalador e o zip da versão mais recente, com os códigos SHA-256 para conferência. O número da versão fica em cinco arquivos: `core/Cargo.toml`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json`, `ui/package.json` e `instalador/tft-ssh-client.nsi`.
 
 ## Testar
 

@@ -1,3 +1,4 @@
+import { Update } from "./UpdateBox";
 import { useEffect, useMemo, useState } from "react";
 import { call, label, type Credential, type HistoryEntry, type Host } from "./api";
 import { FIELDS, fieldsOf, fill, search, VENDORS, type Entry, type Vendor } from "./library";
@@ -61,9 +62,9 @@ function Creds() {
     {file && <Ask title="Importar logins" ok="Importar" onClose={() => setFile(null)} fields={[{ name: "p", label: "Senha do arquivo", type: "password" }]} run={async (v) => { const n = await call<number>("import_credentials", { data: file, password: v.p }); toast(`${n} login(s) importado(s).`); }} />}</div>;
 }
 export function SettingsBox({ onClose }: { onClose(): void }) {
-  const { prefs, setPrefs } = useEnv(); const [tab, setTab] = useState<"cred" | "term">("cred");
-  return <Modal title="Configurações" wide onClose={onClose}><div className="seg"><button className={tab === "cred" ? "on" : ""} onClick={() => setTab("cred")}>Credenciais</button><button className={tab === "term" ? "on" : ""} onClick={() => setTab("term")}>Aparência e terminal</button></div>
-    <div className="scroll">{tab === "cred" ? <Creds /> : <>
+  const { prefs, setPrefs } = useEnv(); const [tab, setTab] = useState<"cred" | "term" | "update">("cred");
+  return <Modal title="Configurações" wide onClose={onClose}><div className="seg"><button className={tab === "cred" ? "on" : ""} onClick={() => setTab("cred")}>Credenciais</button><button className={tab === "term" ? "on" : ""} onClick={() => setTab("term")}>Aparência e terminal</button><button className={tab === "update" ? "on" : ""} onClick={() => setTab("update")}>Atualização</button></div>
+    <div className="scroll">{tab === "cred" ? <Creds /> : tab === "update" ? <Update /> : <>
       <div className="row"><Field label="Tema da janela"><select value={prefs.ui} onChange={(e) => setPrefs({ ui: e.target.value as Prefs["ui"] })}><option value="escuro">Escuro</option><option value="petroleo">Petróleo</option><option value="grafite">Grafite</option><option value="claro">Claro</option></select></Field>
         <Field label="Tema do terminal"><select value={prefs.term} onChange={(e) => setPrefs({ term: e.target.value })}>{Object.entries(TERM_THEMES).map(([k, [n]]) => <option key={k} value={k}>{n}</option>)}</select></Field>
         <Field label="Tamanho da letra"><select value={prefs.font} onChange={(e) => setPrefs({ font: Number(e.target.value) })}>{Array.from({ length: 19 }, (_, i) => i + 9).map((n) => <option key={n}>{n}</option>)}</select></Field></div>

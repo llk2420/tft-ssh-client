@@ -1,5 +1,10 @@
 # Mudanças
 
+## 0.4.0 (29/12/2026)
+
+- Botão de atualização em Configurações, na aba Atualização. O programa verifica a versão nova no GitHub, baixa, confere e instala.
+- O instalador consegue atualizar sem perguntas e abre o programa de novo no fim.
+
 ## 0.3.0 (29/12/2026)
 
 - Conexão por porta serial (COM), com backup, login salvo, sinal Break e pausa entre linhas ao colar.
