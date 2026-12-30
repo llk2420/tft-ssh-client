@@ -56,4 +56,4 @@ O SSH foi testado contra um servidor OpenSSH. O Telnet e a serial foram testados
 
 ## Licença
 
-O código deste repositório ainda não tem uma licença definida. As bibliotecas usadas e as licenças delas estão em [LICENCAS.txt](LICENCAS.txt). A lista de fabricantes por MAC tem licença própria, em [ui/src/oui.LICENSE.txt](ui/src/oui.LICENSE.txt).
+O código usa a [licença MIT](LICENSE): você pode usar, mudar e distribuir, desde que mantenha o aviso de licença. As bibliotecas usadas têm licenças próprias, listadas em [LICENCAS.txt](LICENCAS.txt). A lista de fabricantes por MAC tem licença própria, em [ui/src/oui.LICENSE.txt](ui/src/oui.LICENSE.txt).
